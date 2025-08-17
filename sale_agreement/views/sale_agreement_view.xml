@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View -->
+    <record id="sale_agreement_view_form" model="ir.ui.view">
+        <field name="name">sale.agreement.form</field>
+        <field name="model">sale.agreement</field>
+        <field name="arch" type="xml">
+            <form string="Sale Agreement">
+                <header>
+                    <button name="create_sales_order" string="Create Sales Order" type="object" class="oe_highlight"
+                            attrs="{'invisible': [('state', '!=', 'in_progress')]}"/>
+                    <button name="action_start_progress" string="Start Progress" type="object" class="btn-primary"
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            attrs="{'invisible': [('state', 'not in', ['draft', 'in_progress'])]}"/>
+                    <button name="action_set_to_draft" string="Set to Draft" type="object"
+                            attrs="{'invisible': [('state', 'not in', ['cancelled'])]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,expired"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Expired" bg_color="bg-danger"
+                            attrs="{'invisible': [('state', '!=', 'expired')]}"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_orders" type="object" class="oe_stat_button" icon="fa-dollar">
+                            <field name="sale_order_count" widget="statinfo" string="Sale Orders"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="reference" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                        <group string="Renewal" name="renewal_info">
+                            <field name="auto_renew"/>
+                            <field name="renewal_period"
+                                   attrs="{'invisible': [('auto_renew', '=', False)], 'required': [('auto_renew', '=', True)]}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Agreement Lines" name="agreement_lines">
+                            <field name="agreement_lines">
+                                <tree string="Agreement Lines" editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="discount"/>
+                                    <!--                                    <field name="price_subtotal" sum="Total"/>-->
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="sale_agreement_view_tree" model="ir.ui.view">
+        <field name="name">sale.agreement.tree</field>
+        <field name="model">sale.agreement</field>
+        <field name="arch" type="xml">
+            <tree string="Sale Agreements">
+                <field name="reference"/>
+                <field name="partner_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="user_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_sale_agreement" model="ir.actions.act_window">
+        <field name="name">Sale Agreements</field>
+        <field name="res_model">sale.agreement</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new sale agreement.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+
+
+    <menuitem id="menu_sale_vouchers"
+              name="sale agreement"
+              parent="sale.sale_menu_root"
+              action="action_sale_agreement"
+              sequence="15"/>
+
+</odoo>
